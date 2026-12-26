@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="4.1.2">
+<meta name="app-version" content="4.1.9">
 <meta name="description" content="RK Fisioterapia — Dr. Rodrigo Siqueira. Saúde, movimento e qualidade de vida. Atendimento domiciliar e na clínica. Agende sua avaliação.">
 <meta name="theme-color" content="#0d7f8f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -492,7 +492,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
     <div class="wrap">
       <div class="sec-head reveal">
         <p class="kicker">Áreas de atendimento</p>
-        <h2>Onde o cuidado <em>começa para você</em></h2>
+        <h2>A escolha certa para o seu <em>quadro clínico</em></h2>
         <p>Cinco áreas de atendimento, da avaliação ao plano de cuidado — atendimento domiciliar ou na clínica.</p>
       </div>
     </div>
@@ -570,8 +570,8 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   <section id="local">
     <div class="wrap">
       <div class="sec-head reveal">
-        <p class="kicker">Onde você prefere?</p>
-        <h2>O cuidado vai até você — ou recebe você</h2>
+        <p class="kicker">Local do atendimento</p>
+        <h2>Onde você prefere receber o atendimento?</h2>
         <p>A escolha já entra na sua mensagem de agendamento.</p>
       </div>
       <div class="local-grid">
@@ -584,7 +584,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
         <button class="local-card reveal" type="button" data-local="Clínico" aria-pressed="false">
           <span class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f97a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M10 7v6M7 10h6"/></svg></span>
           <h3>Na clínica</h3>
-          <p>Atendimento clínico mediante agendamento, para a avaliação e para as sessões do seu plano.</p>
+          <p>Atendimento clínico e estrutura completa para a sua avaliação e para as sessões do seu plano de cuidado.</p>
           <span class="local-tag">Escolher na clínica →</span>
         </button>
       </div>
@@ -644,7 +644,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
       <details class="faq-item reveal"><summary>Preciso de encaminhamento médico?</summary><p>Chame no WhatsApp e conte o seu caso: o Dr. Rodrigo orienta o caminho para a sua avaliação.</p></details>
       <details class="faq-item reveal"><summary>Como funciona o atendimento domiciliar?</summary><p>O Dr. Rodrigo vai até você. Você agenda pelo WhatsApp, ele faz a avaliação no seu ambiente e monta o plano de cuidado a partir da sua rotina. As sessões acontecem na sua casa, nos dias e horários combinados na conversa — e, se preferir, o atendimento também pode ser na clínica.</p></details>
       <details class="faq-item reveal"><summary>Como é a avaliação?</summary><p>É o primeiro encontro com o Dr. Rodrigo: ele avalia o seu quadro clínico, as suas limitações funcionais e os seus objetivos de recuperação. A partir dessa avaliação, o plano de cuidado é definido para você.</p></details>
-      <details class="faq-item reveal"><summary>Quanto custa?</summary><p>Os valores são informados direto na conversa, de acordo com a área e o local do atendimento. Pergunte pelo WhatsApp, sem compromisso.</p></details>
+      <details class="faq-item reveal"><summary>Quanto custa?</summary><p>Os valores são informados direto na conversa, de acordo com a área e o local do atendimento. Faça o seu orçamento sem compromisso.</p></details>
     </div>
   </section>
 
@@ -666,7 +666,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
     <span>Saúde, movimento e qualidade de vida. · Atendimento domiciliar e na clínica</span>
     <div class="footer-end">
       <span>WhatsApp: (28) 99940-5928</span>
-      <button class="pro-lock" id="proLock" type="button" aria-label="Acesso restrito">
+      <button class="pro-lock" id="proLock" type="button" aria-label="Área exclusiva do Dr. Rodrigo">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       </button>
     </div>
@@ -797,10 +797,10 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
 .pin-close:active{transform:scale(.9)}
 .pin-medal{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 16px;border-radius:50%;
   color:#07414f;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 16px 34px rgba(163,124,47,.5)}
-.pin-card h2{font-size:35px;font-weight:400;letter-spacing:.02em;line-height:1.1}
-.pin-card>p{color:#e4f6f8;font-size:16px;font-weight:400;margin-top:7px}
-.pin-card>.pin-step{min-height:20px;color:var(--gold2);font-size:13.5px;font-weight:500;letter-spacing:.06em;margin:0 0 8px}
-.pin-dots{display:flex;justify-content:center;gap:16px;margin:24px 0 6px}
+.pin-card h2{font-size:clamp(39px,10.5vw,47px);font-weight:400;letter-spacing:.02em;line-height:1.08;text-wrap:balance}
+.pin-card h2 span{color:var(--gold2)}
+.pin-card>.pin-label{color:var(--gold2);font-size:13px;font-weight:500;letter-spacing:.36em;text-transform:uppercase;margin-top:16px;text-indent:.36em}
+.pin-dots{display:flex;justify-content:center;gap:16px;margin:26px 0 6px}
 .pin-dots i{width:15px;height:15px;border-radius:50%;border:2px solid rgba(236,210,138,.8);transition:all .25s cubic-bezier(.34,1.9,.4,1)}
 .pin-dots i.on{background:var(--gold2);border-color:var(--gold2);transform:scale(1.25);box-shadow:0 0 14px rgba(236,210,138,.85)}
 .pin-dots.shake{animation:pinShake .45s ease}
@@ -887,9 +887,8 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
     <span class="pin-medal" aria-hidden="true">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
     </span>
-    <p class="pin-step" id="pinStep" aria-live="polite"></p>
-    <h2 id="pinTitle">Acesso restrito</h2>
-    <p id="pinSub">Digite sua senha oficial para continuar.</p>
+    <h2 id="pinTitle">Área exclusiva<br>do <span>Dr. Rodrigo</span></h2>
+    <p class="pin-label" id="pinLabel">Senha</p>
     <div class="pin-dots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <p class="pin-error" id="pinError" role="alert"></p>
     <div class="pin-pad" id="pinPad">
@@ -1898,15 +1897,22 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   }
   /* ============ SENHA DA ÁREA DO PROFISSIONAL ============
      Porta oficial: cadeado discreto no rodapé, sem texto chamativo.
-     Não existe senha inicial na página (1234 não abre nada): no
-     primeiro acesso neste aparelho, o Dr. Rodrigo cria a própria
-     senha oficial de 4 números, salva só neste aparelho como
-     código com sal próprio, nunca em texto puro. Trocar a senha
-     exige autenticação na ordem: senha atual primeiro, depois a
-     nova senha oficial e a confirmação dela. Senha errada não
-     abre e não revela o que há atrás. Toda abertura pede a senha
-     de novo — fechar a agenda tranca a porta. */
-  var PIN_KEY = "rk-pro-pin-v1";
+     Não existe senha inicial na página (1234 não abre nada): a
+     tela é mínima: "Área exclusiva do Dr. Rodrigo" em letra
+     grande e só "Senha" de apoio, sem dizer o que há dentro.
+     Ele cria a própria senha de
+     4 números, salva só neste aparelho como
+     código com sal próprio, nunca em texto puro. A opção
+     "Trocar senha" fica dentro da agenda e exige autenticação
+     na ordem: senha atual primeiro, depois a nova senha
+     oficial e a confirmação dela — o rótulo da tela nomeia
+     cada passo. Senha errada não abre e não revela o que há
+     atrás. Toda abertura pede a senha de novo — fechar a
+     agenda tranca a porta. A chave v2 apaga a senha criada
+     sem querer no teste (registro v1 removido): o próximo
+     acesso é o primeiro, para o Dr. Rodrigo criar a oficial. */
+  var PIN_KEY = "rk-pro-pin-v2";
+  try { localStorage.removeItem("rk-pro-pin-v1"); } catch (e) {}
   function pinDigest(pin, salt){
     var h = 5381, s = salt + "::" + pin;
     for (var r = 0; r < 4000; r++){
@@ -1940,22 +1946,23 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
 
   var pinGate = document.getElementById("pinGate");
   var pinCard = document.getElementById("pinCard");
-  var pinStep = document.getElementById("pinStep");
-  var pinTitle = document.getElementById("pinTitle");
-  var pinSub = document.getElementById("pinSub");
   var pinDots = document.getElementById("pinDots");
   var pinError = document.getElementById("pinError");
+  var pinLabel = document.getElementById("pinLabel");
   var pinMode = "unlock", pinEntry = "", pendingPin = "", pinBusy = false, pinReturnFocus = null;
 
+  /* rótulo mínimo nomeando o passo: na troca, a atual vem antes */
+  function paintPinLabel(){
+    pinLabel.textContent =
+      pinMode === "change" ? "Senha atual" :
+      pinMode === "new" ? "Nova senha" :
+      pinMode === "confirm" ? "Confirme a nova senha" :
+      pinMode === "setupConfirm" ? "Confirme a senha" : "Senha";
+  }
   function paintPinDots(){
     Array.prototype.forEach.call(pinDots.children, function(dot, i){
       dot.classList.toggle("on", i < pinEntry.length);
     });
-  }
-  function setPinTexts(title, sub, step){
-    pinTitle.textContent = title;
-    pinSub.textContent = sub;
-    pinStep.textContent = step || "";
   }
   function isWeakPin(pin){
     if (/^(\d)\1{3}$/.test(pin)) return true;
@@ -1973,9 +1980,8 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
     pinEntry = ""; pendingPin = ""; pinBusy = false;
     pinReturnFocus = fromEl || document.activeElement;
     pinError.textContent = "";
-    if (mode === "setup") setPinTexts("Crie sua senha oficial", "Primeiro acesso neste aparelho: escolha uma senha de 4 números para a agenda.", "Passo 1 de 2");
-    else if (mode === "change") setPinTexts("Senha atual", "Para trocar, confirme primeiro a senha atual.", "Autenticação · Passo 1 de 3");
-    else setPinTexts("Acesso restrito", "Digite sua senha oficial para continuar.", "Autenticação");
+    /* tela mínima em qualquer modo: título fixo e rótulo do passo */
+    paintPinLabel();
     paintPinDots();
     pinGate.hidden = false;
     document.body.style.overflow = "hidden";
@@ -2002,7 +2008,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
         closePin();
         openPro();
       } else {
-        pinFail("Senha incorreta. Tente de novo.");
+        pinFail("Senha incorreta.");
       }
     } else if (pinMode === "change"){
       /* autenticação: a senha atual vem antes da nova oficial */
@@ -2010,14 +2016,14 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
         pinMode = "new";
         pinEntry = ""; pendingPin = "";
         pinError.textContent = "";
-        setPinTexts("Nova senha oficial", "Senha atual confirmada. Agora escolha a nova senha oficial de 4 números.", "Passo 2 de 3");
+        paintPinLabel();
         paintPinDots();
       } else {
-        pinFail("Senha atual incorreta. Tente de novo.");
+        pinFail("Senha incorreta.");
       }
     } else if (pinMode === "new" || pinMode === "setup"){
       if (isWeakPin(pinEntry)){
-        pinFail("Essa é fácil de adivinhar. Escolha outra combinação.");
+        pinFail("Escolha outra combinação.");
         return;
       }
       var isFirst = pinMode === "setup";
@@ -2025,9 +2031,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
       pinMode = isFirst ? "setupConfirm" : "confirm";
       pinEntry = "";
       pinError.textContent = "";
-      setPinTexts(isFirst ? "Confirme a senha oficial" : "Confirme a nova senha",
-        "Digite a mesma senha outra vez.",
-        isFirst ? "Passo 2 de 2" : "Passo 3 de 3");
+      paintPinLabel();
       paintPinDots();
     } else {
       var isSetup = pinMode === "setupConfirm";
@@ -2037,19 +2041,18 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
         if (isSetup){
           openPro();
           showToast(savedPin
-            ? "Senha oficial criada · guarde bem, ela vale neste aparelho"
+            ? "Senha criada · vale neste aparelho"
             : "Neste navegador a senha não fica salva");
         } else {
           showToast(savedPin
-            ? "Senha oficial atualizada · vale na próxima abertura"
+            ? "Senha atualizada"
             : "Neste navegador a nova senha não fica salva");
         }
       } else {
         pinMode = isSetup ? "setup" : "new";
         pendingPin = "";
-        if (isSetup) setPinTexts("Crie sua senha oficial", "Primeiro acesso neste aparelho: escolha uma senha de 4 números para a agenda.", "Passo 1 de 2");
-        else setPinTexts("Nova senha oficial", "Agora escolha a nova senha oficial de 4 números.", "Passo 2 de 3");
-        pinFail("As senhas não bateram. Comece de novo.");
+        paintPinLabel();
+        pinFail("As senhas não bateram.");
       }
     }
   }
