@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="4.1.9">
+<meta name="app-version" content="4.2.0">
 <meta name="description" content="RK Fisioterapia — Dr. Rodrigo Siqueira. Saúde, movimento e qualidade de vida. Atendimento domiciliar e na clínica. Agende sua avaliação.">
 <meta name="theme-color" content="#0d7f8f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -427,6 +427,36 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   .fan-viewport{height:486px}
   .sticky-info span{display:none}
   section{padding:54px 0}
+}
+/* motion só roda onde está sendo visto: fora da tela, pausa (scroll leve no celular) */
+.is-offscreen,.is-offscreen *, .is-offscreen *::before,.is-offscreen *::after{animation-play-state:paused!important}
+.fan-card:not(.is-front) .gesture *{animation-play-state:paused}
+body{-webkit-tap-highlight-color:transparent}
+
+/* ============ MOTION LEVE NO CELULAR ============
+   Mesmo visual parado; sai o que o Safari/Chrome mobile repinta a cada
+   frame do scroll: blur de fundo em barra fixa, blobs animados com
+   blur gigante, drop-shadow animado e zoom infinito na foto do fan. */
+@media (max-width:760px){
+  .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,102,120,.97)}
+  .sticky{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.98)}
+  .spine-box{backdrop-filter:none;-webkit-backdrop-filter:none;
+    background:linear-gradient(180deg,rgba(13,127,143,.62),rgba(13,127,143,.42))}
+  .step{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .blob{animation:none;will-change:auto;filter:blur(44px)}
+  .brand-logo{animation:none}
+  .hero h1 .rk{animation:none}
+  .ring{animation:none}
+  .pill i{animation:none}
+  .ecg path{filter:none}
+  .btn,.portal,.spine-3d{will-change:auto}
+  .fan-card{will-change:transform;box-shadow:0 18px 36px rgba(13,127,143,.28)}
+  .fan-card.is-front{box-shadow:0 18px 36px rgba(13,127,143,.28),0 0 0 6px rgba(195,154,63,.15)}
+  .fan-card.is-front img{animation:none;transform:scale(1.04)}
+  .gesture{filter:none}
+  .vert{transition:transform .45s cubic-bezier(.34,1.9,.4,1),background .3s}
+  .vert.lit{box-shadow:0 0 10px var(--glow),inset 0 1px 0 rgba(255,255,255,.65)}
+  .marquee{box-shadow:0 8px 20px rgba(138,106,31,.25)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -929,6 +959,10 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   var WA = "5528999405928";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(pointer: fine)").matches;
+  /* celular/tablet de toque: motion enxuto (sem tilt no dedo, sem filtro
+     por frame no fan, reveals sem rotateX) — o visual parado é o mesmo */
+  var liteMotion = window.matchMedia("(pointer: coarse)").matches ||
+                   window.matchMedia("(max-width: 760px)").matches;
 
   /* ---------- dados das áreas ---------- */
   var AREAS = [
@@ -1048,24 +1082,31 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   }
 
   var progress = 0, interacted = false, ctaPulsed = false;
+  var lastLit = -1, lastPct = -1, lastSpark = -1, lastSpineLabel = "";
   function paintSpine(p){
     progress = Math.max(0, Math.min(1, p));
     var lit = Math.round(progress*N);
-    verts.forEach(function(v,idx){ v.classList.toggle("lit", idx<lit); });
+    if (lit !== lastLit){
+      lastLit = lit;
+      verts.forEach(function(v,idx){ v.classList.toggle("lit", idx<lit); });
+    }
     pain.style.opacity = String(Math.max(0, 1-progress*1.3));
     pain.style.transform = "scale(" + (1-progress*.55) + ")";
-    sparks.forEach(function(sp){ sp.style.setProperty("--so", String(.25+progress*.75)); });
-    spineBox.setAttribute("aria-valuenow", String(Math.round(progress*100)));
-    if (progress < .08){ spineLabel.textContent = "Sua coluna"; }
-    else if (progress < .55){ spineLabel.textContent = "Vértebra a vértebra…"; }
-    else if (progress < .97){ spineLabel.textContent = "Quase lá"; }
-    else {
-      spineLabel.textContent = "Movimento em foco";
-      if (!ctaPulsed){
-        ctaPulsed = true;
-        var cta = document.getElementById("heroCta");
-        cta.classList.remove("pulsing"); void cta.offsetWidth; cta.classList.add("pulsing");
-      }
+    var sparkBucket = Math.round(progress*20);
+    if (sparkBucket !== lastSpark){
+      lastSpark = sparkBucket;
+      sparks.forEach(function(sp){ sp.style.setProperty("--so", String(.25+progress*.75)); });
+    }
+    var pct = Math.round(progress*100);
+    if (pct !== lastPct){ lastPct = pct; spineBox.setAttribute("aria-valuenow", String(pct)); }
+    var label = progress < .08 ? "Sua coluna"
+              : progress < .55 ? "Vértebra a vértebra…"
+              : progress < .97 ? "Quase lá" : "Movimento em foco";
+    if (label !== lastSpineLabel){ lastSpineLabel = label; spineLabel.textContent = label; }
+    if (progress >= .97 && !ctaPulsed){
+      ctaPulsed = true;
+      var cta = document.getElementById("heroCta");
+      cta.classList.remove("pulsing"); void cta.offsetWidth; cta.classList.add("pulsing");
     }
     if (progress < .9) ctaPulsed = false;
   }
@@ -1086,42 +1127,54 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   }
   /* arrastar com inércia longa + snap seco */
   var dragging = false, lastY = 0, lastT = 0, velocity = 0, momentumId = null;
-  function spineFromEvent(e){
-    var rect = spineBox.getBoundingClientRect();
-    return (e.clientY-rect.top)/rect.height*1.14 - .05;
+  var spineRect = null, spinePaintId = null, spinePendingY = null;
+  function spineFromY(clientY){
+    var rect = spineRect || spineBox.getBoundingClientRect();
+    return (clientY-rect.top)/rect.height*1.14 - .05;
   }
   spineBox.addEventListener("pointerdown", function(e){
     dragging = true; interacted = true;
     cancelAnimationFrame(momentumId); cancelAnimationFrame(tweenId);
+    spineRect = spineBox.getBoundingClientRect(); /* 1 leitura por gesto, não por move */
     spineBox.setPointerCapture(e.pointerId);
     lastY = e.clientY; lastT = performance.now(); velocity = 0;
-    paintSpine(spineFromEvent(e));
+    paintSpine(spineFromY(e.clientY));
   });
   spineBox.addEventListener("pointermove", function(e){
     if (!dragging) return;
     var now = performance.now(), dt = Math.max(1, now-lastT);
     velocity = (e.clientY-lastY)/dt * 2.4; /* progresso por segundo, amplificado */
     lastY = e.clientY; lastT = now;
-    paintSpine(spineFromEvent(e));
+    spinePendingY = e.clientY;
+    if (!spinePaintId) spinePaintId = requestAnimationFrame(function(){
+      spinePaintId = null;
+      if (spinePendingY !== null) paintSpine(spineFromY(spinePendingY));
+    });
   });
-  function endSpineDrag(){
+  function endSpineDrag(cancelled){
     if (!dragging) return;
     dragging = false;
-    var v = velocity;
-    (function momentum(){
+    cancelAnimationFrame(spinePaintId); spinePaintId = null;
+    if (spinePendingY !== null){ paintSpine(spineFromY(spinePendingY)); spinePendingY = null; }
+    spineRect = null;
+    if (cancelled) return; /* navegador cancelou o gesto: nada de inércia fantasma */
+    var v = velocity, lastFrame = null;
+    (function momentum(ts){
+      if (lastFrame === null) lastFrame = ts;
+      var dt = Math.min(50, ts-lastFrame); lastFrame = ts;
       if (Math.abs(v) < .12){
         if (progress > .78) tweenSpine(1, 420);
         else if (progress < .14) tweenSpine(0, 420);
         return;
       }
-      paintSpine(progress + v/60);
-      v *= .94;
+      paintSpine(progress + v*dt/1000); /* por tempo: igual em 60Hz e 120Hz */
+      v *= Math.pow(.94, dt/16.7);
       if (progress <= 0 || progress >= 1){ paintSpine(Math.max(0,Math.min(1,progress))); return; }
       momentumId = requestAnimationFrame(momentum);
-    })();
+    })(performance.now());
   }
-  spineBox.addEventListener("pointerup", endSpineDrag);
-  spineBox.addEventListener("pointercancel", endSpineDrag);
+  spineBox.addEventListener("pointerup", function(){ endSpineDrag(false); });
+  spineBox.addEventListener("pointercancel", function(){ endSpineDrag(true); });
   spineBox.addEventListener("keydown", function(e){
     if (e.key === "ArrowDown"){ interacted = true; tweenSpine(progress+.14, 300); e.preventDefault(); }
     if (e.key === "ArrowUp"){ interacted = true; tweenSpine(progress-.14, 300); e.preventDefault(); }
@@ -1129,8 +1182,8 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   paintSpine(0);
   if (reduced){ paintSpine(.85); }
   else {
-    setTimeout(function(){ if(!interacted) tweenSpine(1, 1700, function(){
-      setTimeout(function(){ if(!interacted) tweenSpine(.42, 1100); }, 900);
+    setTimeout(function(){ if(!interacted && !document.hidden) tweenSpine(1, 1700, function(){
+      setTimeout(function(){ if(!interacted && !document.hidden) tweenSpine(.42, 1100); }, 900);
     }); }, 650);
   }
 
@@ -1138,20 +1191,29 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   var stage = document.getElementById("stage");
   var portal = document.getElementById("portal");
   var tiltTX = 0, tiltTY = 0, tiltX = 0, tiltY = 0;
-  if (!reduced){
+  if (finePointer && !reduced){
+    var tiltRaf = null;
+    function applyTilt(){
+      portal.style.transform = "rotateY(" + (tiltX*7).toFixed(2) + "deg) rotateX(" + (-tiltY*6).toFixed(2) + "deg)";
+      spine3d.style.transform = "rotateY(" + (tiltX*-16).toFixed(2) + "deg) rotateX(" + (tiltY*7).toFixed(2) + "deg)";
+    }
+    function tiltLoop(){
+      tiltX += (tiltTX-tiltX)*.07;
+      tiltY += (tiltTY-tiltY)*.07;
+      if (Math.abs(tiltTX-tiltX) < .002 && Math.abs(tiltTY-tiltY) < .002){
+        tiltX = tiltTX; tiltY = tiltTY; applyTilt(); tiltRaf = null; return;
+      }
+      applyTilt();
+      tiltRaf = requestAnimationFrame(tiltLoop);
+    }
+    function kickTilt(){ if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop); }
     stage.addEventListener("pointermove", function(e){
       var r = stage.getBoundingClientRect();
       tiltTX = ((e.clientX-r.left)/r.width - .5) * 2;
       tiltTY = ((e.clientY-r.top)/r.height - .5) * 2;
+      kickTilt();
     });
-    stage.addEventListener("pointerleave", function(){ tiltTX = 0; tiltTY = 0; });
-    (function tiltLoop(){
-      tiltX += (tiltTX-tiltX)*.07;
-      tiltY += (tiltTY-tiltY)*.07;
-      portal.style.transform = "rotateY(" + (tiltX*7) + "deg) rotateX(" + (-tiltY*6) + "deg)";
-      spine3d.style.transform = "rotateY(" + (tiltX*-16) + "deg) rotateX(" + (tiltY*7) + "deg)";
-      requestAnimationFrame(tiltLoop);
-    })();
+    stage.addEventListener("pointerleave", function(){ tiltTX = 0; tiltTY = 0; kickTilt(); });
   }
 
   /* ============ FAN 3D DAS ÁREAS ============ */
@@ -1168,7 +1230,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
     card.style.setProperty("--accent", area.acento);
     card.style.setProperty("--accent-glow", area.brilho);
     card.innerHTML =
-      '<img src="' + area.img + '" alt="' + area.alt + '" draggable="false"' + (area.pos ? ' style="object-position:' + area.pos + '"' : '') + '>' +
+      '<img src="' + area.img + '" alt="' + area.alt + '" draggable="false" decoding="async"' + (area.pos ? ' style="object-position:' + area.pos + '"' : '') + '>' +
       '<div class="fan-glow"></div>' +
       '<div class="gesture">' + GESTURES[area.id] + '</div>' +
       '<div class="fan-shade"></div>' +
@@ -1213,11 +1275,18 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
       document.getElementById("agendar").scrollIntoView({behavior: reduced ? "auto" : "smooth"});
     }
   });
-  /* pré-decodifica as fotos das áreas para a troca de cena não piscar */
-  AREAS.forEach(function(area){
-    var im = new Image(); im.src = area.img;
-    if (im.decode) im.decode().catch(function(){});
-  });
+  /* pré-decodifica as fotos das áreas no tempo ocioso, sem disputar
+     CPU/banda com a abertura da página no celular */
+  (function(){
+    function predecode(){
+      AREAS.forEach(function(area){
+        var im = new Image(); im.src = area.img;
+        if (im.decode) im.decode().catch(function(){});
+      });
+    }
+    if (window.requestIdleCallback) requestIdleCallback(predecode, {timeout:2500});
+    else setTimeout(predecode, 1500);
+  })();
 
   if (reduced){
     cards.forEach(function(c){
@@ -1241,13 +1310,19 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
       var rot = o * -40;
       var scale = 1 - Math.min(ao,2)*.15;
       var y = Math.min(ao,2) * 22;
-      card.style.transform = "translateX(" + x + "%) translateY(" + y + "px) translateZ(" + (-ao*150) + "px) rotateY(" + rot + "deg) scale(" + scale + ")";
-      card.style.zIndex = String(20 - Math.round(ao*4));
+      card.style.transform = "translateX(" + x.toFixed(2) + "%) translateY(" + y.toFixed(1) + "px) translateZ(" + (-ao*150).toFixed(1) + "px) rotateY(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+      var z = String(20 - Math.round(ao*4));
+      if (card.style.zIndex !== z) card.style.zIndex = z;
       card.style.opacity = ao > 2.15 ? "0" : String(1 - Math.max(0, ao-1)*.34);
-      card.style.filter = ao < .5 ? "none" : "saturate(" + (1-Math.min(ao,2)*.22) + ") brightness(" + (1-Math.min(ao,2)*.13) + ")";
-      card.style.pointerEvents = ao > 2.15 ? "none" : "auto";
-      card.classList.toggle("is-front", ao < .5);
-      card.setAttribute("aria-hidden", String(ao >= .5));
+      /* filtro por frame em 5 fotos grandes = repintura total no celular */
+      if (!liteMotion)
+        card.style.filter = ao < .5 ? "none" : "saturate(" + (1-Math.min(ao,2)*.22) + ") brightness(" + (1-Math.min(ao,2)*.13) + ")";
+      var pe = ao > 2.15 ? "none" : "auto";
+      if (card.style.pointerEvents !== pe) card.style.pointerEvents = pe;
+      var front = ao < .5;
+      if (card.classList.contains("is-front") !== front) card.classList.toggle("is-front", front);
+      var hidden = String(ao >= .5);
+      if (card.getAttribute("aria-hidden") !== hidden) card.setAttribute("aria-hidden", hidden);
     });
     var idx = ((Math.round(fanPos) % AREAS.length) + AREAS.length) % AREAS.length;
     if (idx !== frontIndex){
@@ -1302,50 +1377,74 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   });
 
   /* arrastar o fan com inércia + snap elástico */
-  var fanDrag = null, fanVelocity = 0, fanMomentumId = null, fanMoved = 0;
+  var fanDrag = null, fanVelocity = 0, fanMomentumId = null, fanMoved = 0, fanPaintId = null;
   fanViewport.addEventListener("pointerdown", function(e){
-    cancelAnimationFrame(fanTweenId); cancelAnimationFrame(fanMomentumId);
-    stopAuto();
-    fanDrag = { x:e.clientX, pos:fanPos, t:performance.now(), lastX:e.clientX };
+    /* ainda não sabemos se é arrasto do fan ou rolagem da página:
+       nada de capturar o toque nem matar o giro automático aqui */
+    fanDrag = { x:e.clientX, y:e.clientY, pos:fanPos, t:performance.now(),
+                lastX:e.clientX, locked:false, cardW:cards[0].offsetWidth || 320 };
     fanVelocity = 0; fanMoved = 0;
-    fanViewport.setPointerCapture(e.pointerId);
   });
   fanViewport.addEventListener("pointermove", function(e){
     if (!fanDrag) return;
-    var cardW = cards[0].offsetWidth || 320;
+    var dxTotal = e.clientX - fanDrag.x, dyTotal = e.clientY - fanDrag.y;
+    fanMoved = Math.max(fanMoved, Math.abs(dxTotal), Math.abs(dyTotal));
+    if (!fanDrag.locked){
+      if (Math.abs(dyTotal) > 12 && Math.abs(dyTotal) > Math.abs(dxTotal)){
+        fanDrag = null; return; /* é rolagem vertical: a página é dona do gesto */
+      }
+      if (Math.abs(dxTotal) < 10) return; /* espera a intenção horizontal */
+      fanDrag.locked = true;
+      fanDrag.x = e.clientX; fanDrag.pos = fanPos; fanDrag.lastX = e.clientX;
+      fanDrag.t = performance.now();
+      cancelAnimationFrame(fanTweenId); cancelAnimationFrame(fanMomentumId);
+      stopAuto();
+      try { fanViewport.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
     var dx = e.clientX - fanDrag.x;
     fanMoved = Math.max(fanMoved, Math.abs(dx));
     var now = performance.now(), dt = Math.max(1, now-fanDrag.t);
-    fanVelocity = -((e.clientX - fanDrag.lastX)/cardW) / dt * 1000; /* cards por segundo */
+    fanVelocity = -((e.clientX - fanDrag.lastX)/fanDrag.cardW) / dt * 1000; /* cards por segundo */
     fanDrag.lastX = e.clientX; fanDrag.t = now;
-    fanPos = fanDrag.pos - dx/cardW*1.25;
-    renderFan();
+    fanPos = fanDrag.pos - dx/fanDrag.cardW*1.25;
+    if (!fanPaintId) fanPaintId = requestAnimationFrame(function(){
+      fanPaintId = null; renderFan();
+    });
   });
-  function endFanDrag(e){
+  function endFanDrag(e, cancelled){
     if (!fanDrag) return;
-    var wasClick = fanMoved < 8;
+    var wasLocked = fanDrag.locked;
+    var wasClick = !wasLocked && fanMoved < 8;
     fanDrag = null;
-    if (wasClick && e && e.target){
+    cancelAnimationFrame(fanPaintId); fanPaintId = null;
+    if (wasClick && !cancelled && e && e.target){
       var cardEl = e.target.closest ? e.target.closest(".fan-card") : null;
       if (cardEl){
         var i = Number(cardEl.dataset.index);
         if (i !== frontIndex){ goToArea(i); return; }
       }
+      return; /* toque simples no card da frente: nada se move */
     }
-    var v = Math.max(-6, Math.min(6, fanVelocity));
-    (function momentum(){
+    if (!wasLocked) return;
+    renderFan();
+    if (cancelled){ tweenFan(Math.round(fanPos), 420); return; }
+    var v = Math.max(-6, Math.min(6, fanVelocity)), lastFrame = null;
+    (function momentum(ts){
+      if (lastFrame === null) lastFrame = ts;
+      var dt = Math.min(50, ts-lastFrame); lastFrame = ts;
       if (Math.abs(v) < .55){
         tweenFan(Math.round(fanPos), 560);
         return;
       }
-      fanPos += v/60;
+      fanPos += v*dt/1000; /* por tempo: igual em 60Hz e 120Hz */
       renderFan();
-      v *= .95;
+      v *= Math.pow(.95, dt/16.7);
       fanMomentumId = requestAnimationFrame(momentum);
-    })();
+    })(performance.now());
   }
-  fanViewport.addEventListener("pointerup", endFanDrag);
-  fanViewport.addEventListener("pointercancel", function(){ endFanDrag(null); });
+  fanViewport.addEventListener("pointerup", function(e){ endFanDrag(e, false); });
+  fanViewport.addEventListener("pointercancel", function(){ endFanDrag(null, true); });
 
   /* giro automático quando a cena está na tela (pausa ao interagir) */
   var autoTimer = null, areasVisible = false, autoStopped = false;
@@ -1472,6 +1571,26 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   renderFan();
   render();
 
+  /* fora da tela, animação infinita pausa: o scroll não paga pelo que
+     ninguém está vendo (hero, faixa dourada e gestos das áreas) */
+  if ("IntersectionObserver" in window && !reduced){
+    var pauseIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        en.target.classList.toggle("is-offscreen", !en.isIntersecting);
+        if (en.target === areasSection){
+          cards.forEach(function(c){
+            var svg = c.querySelector("svg");
+            if (!svg || !svg.pauseAnimations) return;
+            if (en.isIntersecting){ if (svg.unpauseAnimations) svg.unpauseAnimations(); }
+            else svg.pauseAnimations();
+          });
+        }
+      });
+    }, {rootMargin:"80px 0px"});
+    [document.getElementById("hero"), document.querySelector(".marquee"), areasSection]
+      .forEach(function(el){ if (el) pauseIO.observe(el); });
+  }
+
   /* ---------- botões magnéticos ---------- */
   if (finePointer && !reduced){
     document.querySelectorAll(".magnetic").forEach(function(btn){
@@ -1504,7 +1623,7 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
     var meta = document.querySelector('meta[name="app-version"]');
     if (!meta || !window.fetch) return;
     try { if (sessionStorage.getItem("rk-auto-updated")) return; } catch (e) {}
-    fetch("data:text/plain;base64,NC4xLjIK", { cache:"no-store" })
+    fetch("data:text/plain;base64,NC4yLjAK", { cache:"no-store" })
       .then(function(r){ return r.ok ? r.text() : null; })
       .then(function(v){
         if (!v || v.trim() === meta.content.trim()) return;
@@ -1540,27 +1659,47 @@ dialog::backdrop{background:rgba(10,102,120,.66)}
   /* ---------- motion de scroll: cenas, não fades tímidos ---------- */
   if (window.gsap && window.ScrollTrigger && !reduced){
     gsap.registerPlugin(ScrollTrigger);
-    gsap.from(".hero-text > *", {y:56, opacity:0, rotateX:-24, transformOrigin:"50% 100%",
-      duration:1, stagger:.11, ease:"power3.out", delay:.08});
-    gsap.from("#stage", {y:90, opacity:0, scale:.94, duration:1.15, ease:"power3.out", delay:.3});
-    gsap.to(".ring-1", {y:-70, rotate:40, ease:"none",
-      scrollTrigger:{trigger:"#hero", start:"top top", end:"bottom top", scrub:true}});
+    /* a barra de endereço do Safari encolhe/expande ao rolar e dispara
+       resize: sem isto o ScrollTrigger recalcula e a cena pula */
+    ScrollTrigger.config({ignoreMobileResize:true});
+    if (liteMotion){
+      /* celular: entrada curta e reta — rotateX em bloco grande é o que
+         engasga e distorce o texto durante a rolagem */
+      gsap.from(".hero-text > *", {y:26, opacity:0, duration:.65, stagger:.07, ease:"power3.out", delay:.05});
+      gsap.from("#stage", {y:36, opacity:0, scale:.98, duration:.8, ease:"power3.out", delay:.2});
+    } else {
+      gsap.from(".hero-text > *", {y:56, opacity:0, rotateX:-24, transformOrigin:"50% 100%",
+        duration:1, stagger:.11, ease:"power3.out", delay:.08});
+      gsap.from("#stage", {y:90, opacity:0, scale:.94, duration:1.15, ease:"power3.out", delay:.3});
+    }
+    /* sem scrub no anel: quem manda no transform dele é o giro do CSS,
+       o GSAP escrevia por cima e os dois brigavam a cada frame */
     gsap.utils.toArray(".reveal").forEach(function(el){
-      gsap.from(el, {y:64, opacity:0, rotateX:-14, transformOrigin:"50% 100%",
-        duration:.95, ease:"power3.out",
-        scrollTrigger:{trigger:el, start:"top 90%"}});
+      var vars = liteMotion
+        ? {y:26, opacity:0, duration:.6, ease:"power3.out"}
+        : {y:64, opacity:0, rotateX:-14, transformOrigin:"50% 100%", duration:.95, ease:"power3.out"};
+      vars.scrollTrigger = {trigger:el, start: liteMotion ? "top 92%" : "top 90%", once:true};
+      gsap.from(el, vars);
     });
     /* a linha-coluna dos passos acende conforme rola */
     var fill = document.getElementById("stepLineFill");
     var horizontal = window.matchMedia("(min-width: 761px)").matches;
     var fillVars = horizontal ? {scaleX:1} : {scaleY:1};
     fillVars.ease = "none";
-    fillVars.scrollTrigger = {trigger:"#stepTrack", start:"top 78%", end:"bottom 55%", scrub:.6};
+    fillVars.scrollTrigger = {trigger:"#stepTrack", start:"top 78%", end:"bottom 55%",
+      scrub: liteMotion ? true : .6};
     gsap.to(fill, fillVars);
-    gsap.from(".step-num", {scale:0, rotate:-120, duration:.8, stagger:.22, ease:"back.out(2.2)",
-      scrollTrigger:{trigger:"#stepTrack", start:"top 78%"}});
-    gsap.from(".fan-viewport", {y:80, opacity:0, scale:.95, duration:1.05, ease:"power3.out",
-      scrollTrigger:{trigger:"#areas", start:"top 72%"}});
+    gsap.from(".step-num", liteMotion
+      ? {scale:.6, opacity:0, duration:.5, stagger:.14, ease:"back.out(1.8)",
+         scrollTrigger:{trigger:"#stepTrack", start:"top 78%", once:true}}
+      : {scale:0, rotate:-120, duration:.8, stagger:.22, ease:"back.out(2.2)",
+         scrollTrigger:{trigger:"#stepTrack", start:"top 78%", once:true}});
+    gsap.from(".fan-viewport", liteMotion
+      ? {y:32, opacity:0, duration:.65, ease:"power3.out",
+         scrollTrigger:{trigger:"#areas", start:"top 78%", once:true}}
+      : {y:80, opacity:0, scale:.95, duration:1.05, ease:"power3.out",
+         scrollTrigger:{trigger:"#areas", start:"top 72%", once:true}});
+    window.addEventListener("load", function(){ ScrollTrigger.refresh(); }, {once:true});
   } else {
     var fillEl = document.getElementById("stepLineFill");
     if (fillEl) fillEl.style.transform = "none";
