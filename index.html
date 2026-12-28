@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="4.3.3">
+<meta name="app-version" content="4.3.4">
 <meta name="description" content="RK Fisioterapia — Dr. Rodrigo Siqueira e Dra. Karolinny de Souza. Saúde, movimento e qualidade de vida. Atendimento domiciliar e na clínica. Agende sua avaliação.">
 <meta name="theme-color" content="#0d7f8f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -356,12 +356,12 @@ input[type="text"]:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
              linear-gradient(180deg,#e8f3f5,var(--paper) 86%)}
 .exames-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
 .exames-bg img{width:100%;height:100%;object-fit:cover;object-position:76% 20%;
-  filter:invert(1) brightness(1.06) contrast(.7) sepia(.38) hue-rotate(142deg) saturate(.55);
-  opacity:.4;mix-blend-mode:multiply;
+  filter:invert(1) brightness(1.04) contrast(.82) sepia(.38) hue-rotate(142deg) saturate(.62);
+  opacity:.52;mix-blend-mode:multiply;
   -webkit-mask-image:linear-gradient(100deg,transparent 6%,rgba(0,0,0,.45) 44%,#000 76%);
           mask-image:linear-gradient(100deg,transparent 6%,rgba(0,0,0,.45) 44%,#000 76%)}
 .exames::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(100deg,rgba(232,243,245,.94) 0%,rgba(232,243,245,.72) 42%,rgba(20,168,180,.10) 78%,rgba(236,210,138,.12) 100%)}
+  background:linear-gradient(100deg,rgba(232,243,245,.90) 0%,rgba(232,243,245,.62) 42%,rgba(20,168,180,.08) 78%,rgba(236,210,138,.10) 100%)}
 .exames .wrap{position:relative;z-index:2}
 .exames-copy{max-width:35rem}
 .exames .kicker{color:var(--gold-ink)}
@@ -370,10 +370,10 @@ input[type="text"]:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
 .exames-copy>p{color:#37545f;margin-top:18px;font-size:17.5px;max-width:32rem}
 @media (max-width:860px){
   .exames{padding:64px 0}
-  .exames-bg img{object-position:68% 16%;opacity:.34;
+  .exames-bg img{object-position:68% 16%;opacity:.46;
     -webkit-mask-image:linear-gradient(105deg,rgba(0,0,0,.45),#000 92%);
             mask-image:linear-gradient(105deg,rgba(0,0,0,.45),#000 92%)}
-  .exames::after{background:linear-gradient(105deg,rgba(232,243,245,.93) 0%,rgba(232,243,245,.76) 55%,rgba(20,168,180,.10) 100%)}
+  .exames::after{background:linear-gradient(105deg,rgba(232,243,245,.88) 0%,rgba(232,243,245,.64) 55%,rgba(20,168,180,.08) 100%)}
 }
 
 /* faq */
@@ -1671,7 +1671,7 @@ body{-webkit-tap-highlight-color:transparent}
     var meta = document.querySelector('meta[name="app-version"]');
     if (!meta || !window.fetch) return;
     try { if (sessionStorage.getItem("rk-auto-updated")) return; } catch (e) {}
-    fetch("data:text/plain;base64,NC4zLjMK", { cache:"no-store" })
+    fetch("data:text/plain;base64,NC4zLjQK", { cache:"no-store" })
       .then(function(r){ return r.ok ? r.text() : null; })
       .then(function(v){
         if (!v || v.trim() === meta.content.trim()) return;
